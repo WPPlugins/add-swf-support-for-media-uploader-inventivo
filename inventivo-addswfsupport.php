@@ -3,13 +3,13 @@ Contributors: inventivogermany
 Plugin Name:  Add SWF Support for Media Uploader | inventivo
 Plugin URI:   https://www.inventivo.de/wordpress-agentur/wordpress-plugins
 Description:  Add SWF Support for Media Uploader
-Version:      1.0.0
+Version:      1.0.1
 Author:       Nils Harder
 Author URI:   https://www.inventivo.de
 Tags: swf, swf media uploader, upload swf
 Requires at least: 3.0
 Tested up to: 5.7.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Text Domain: iventivo-addswfsupport
 Domain Path: /languages
 License:      GPL2
@@ -39,6 +39,8 @@ class InventivoAddSwfSupport
     public function __construct()
     {
         add_filter('upload_mimes', array($this, 'inv_allow_swf'));
+        add_action('admin_notices', array($this, 'admin_notice_get_pro'));
+        add_action('admin_enqueue_scripts', array($this, 'inv_admin_style'));
     }
 
     public function inv_allow_swf($mimes)
@@ -52,6 +54,34 @@ class InventivoAddSwfSupport
         }
 
         return $mimes;
+    }
+
+    public function admin_notice_get_pro() {;
+        echo '<div class="notice notice-success is-dismissible">
+            <div class="hreflang-x-default-tag-for-wpml-inventivo-wrapper">
+                <div class="hreflang-x-default-tag-for-wpml-inventivo-element">
+                    <a href="https://www.inventivo.de/en/the-x-default-tag-in-wpml-is-missing-what-now#pluginkaufen" target="_blank">
+                        <img src="' . plugins_url() . '/add-swf-support-for-media-uploader-inventivo/admin/images/icon-256x256-1.png" />
+                    </a>
+                </div>
+                <div class="hreflang-x-default-tag-for-wpml-inventivo-element">
+                    <h2>Hey Dude!</h2>
+                    <p><strong>Are you using WPML Multilanguage Plugin in your site?</strong><br />
+                    WPML does not add the x-default hreflang-Tag which may be a problem for your onpage SEO.
+                    <br />I just wrote a handy plugin which adds the x-default tag to your WordPress + WPML website.<br />
+                    </p>
+                    <p>
+                        <a class="wp-core-ui button" target="_blank" href="https://www.inventivo.de/en/the-x-default-tag-in-wpml-is-missing-what-now#pluginkaufen" style="color: #FFFFFF; background: #A6CE38; border-color: #A6CE38">
+                        Learn more & get it now!
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>';
+    }
+
+    public function inv_admin_style() {
+        wp_enqueue_style('admin-styles', plugins_url().'/add-swf-support-for-media-uploader-inventivo/admin/css/admin-styles.css');
     }
 }
 
