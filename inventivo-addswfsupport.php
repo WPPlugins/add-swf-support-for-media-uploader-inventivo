@@ -3,13 +3,13 @@ Contributors: inventivogermany
 Plugin Name:  Add SWF Support for Media Uploader | inventivo
 Plugin URI:   https://www.inventivo.de/wordpress-agentur/wordpress-plugins
 Description:  Add SWF Support for Media Uploader
-Version:      1.0.2
+Version:      1.0.3
 Author:       Nils Harder
 Author URI:   https://www.inventivo.de
 Tags: swf, swf media uploader, upload swf
 Requires at least: 3.0
 Tested up to: 5.7.1
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 Text Domain: iventivo-addswfsupport
 Domain Path: /languages
 License:      GPL2
@@ -79,7 +79,7 @@ class InventivoAddSwfSupport
                             Learn more & get it now!
                             </a>
                             <br /><br />
-                            <a href="?inv-notice-dismissed" style="color: #AAAAAA;">Dismiss</a></div>
+                            <a href="?inv-notice-dismissed" style="color: #AAAAAA;">Dismiss</a>
                         </p>
                     </div>
                 </div>
