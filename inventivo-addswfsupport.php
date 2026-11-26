@@ -1,16 +1,16 @@
 <?php /*
 Contributors: inventivogermany
 Plugin Name:  Add SWF Support for Media Uploader | inventivo
-Plugin URI:   https://www.inventivo.de/wordpress-agentur/wordpress-plugins
+Plugin URI:   https://www.inventivo.de/webseiten/wordpress-plugins
 Description:  Add SWF Support for Media Uploader
-Version:      1.0.3
+Version:      1.0.4
 Author:       Nils Harder
 Author URI:   https://www.inventivo.de
-Tags: swf, swf media uploader, upload swf
-Requires at least: 3.0
-Tested up to: 5.7.1
-Stable tag: 1.0.3
-Text Domain: iventivo-addswfsupport
+Tags: swf, flash, media uploader, mime types, upload
+Requires at least: 5.0
+Requires PHP: 7.4
+Stable tag: 1.0.4
+Text Domain: inventivo-addswfsupport
 Domain Path: /languages
 License:      GPL2
 License URI:  https://www.gnu.org/licenses/gpl-2.0.html
@@ -47,9 +47,7 @@ class InventivoAddSwfSupport
 
     public function allow_swf($mimes)
     {
-        if (function_exists('current_user_can')) {
-            $unfiltered = $user ? user_can($user, 'unfiltered_html') : current_user_can('unfiltered_html');
-        }
+        $unfiltered = current_user_can( 'unfiltered_html' );
 
         if (!empty($unfiltered)) {
             $mimes['swf'] = 'application/x-shockwave-flash';
@@ -60,26 +58,25 @@ class InventivoAddSwfSupport
 
     public function admin_notice_get_pro() {
         $user_id = get_current_user_id();
-        if (!get_user_meta( $user_id, 'inv_notice_dismissed')) {
+        if ( ! get_user_meta( $user_id, 'inv_notice_dismissed_addswfsupport' ) && ! get_user_meta( $user_id, 'inv_notice_dismissed' ) ) {
             echo '<div class="notice notice-success is-dismissible">
                 <div class="hreflang-x-default-tag-for-wpml-inventivo-wrapper">
                     <div class="hreflang-x-default-tag-for-wpml-inventivo-element">
-                        <a href="https://www.inventivo.de/en/the-x-default-tag-in-wpml-is-missing-what-now#pluginkaufen" target="_blank">
-                            <img src="' . plugins_url() . '/add-swf-support-for-media-uploader-inventivo/admin/images/icon-256x256-1.png" />
+                        <a href="https://www.inventivo.de/webseiten/wordpress-plugins" target="_blank">
+                            <img src="' . esc_url( plugins_url( 'admin/images/icon-256x256-1.png', __FILE__ ) ) . '" />
                         </a>
                     </div>
                     <div class="hreflang-x-default-tag-for-wpml-inventivo-element">
-                        <h2>Hey Dude!</h2>
-                        <p><strong>Are you using WPML Multilanguage Plugin in your site?</strong><br />
-                        WPML does not add the x-default hreflang-Tag which may be a problem for your onpage SEO.
-                        <br />I just wrote a handy plugin which adds the x-default tag to your WordPress + WPML website.<br />
+                        <h2>More free WordPress plugins</h2>
+                        <p><strong>Thanks for using this plugin.</strong><br />
+                        We build small and focused WordPress plugins and publish them for free.<br />
                         </p>
                         <p>
-                            <a class="wp-core-ui button" target="_blank" href="https://www.inventivo.de/en/the-x-default-tag-in-wpml-is-missing-what-now#pluginkaufen" style="color: #FFFFFF; background: #A6CE38; border-color: #A6CE38">
-                            Learn more & get it now!
+                            <a class="wp-core-ui button" target="_blank" href="https://www.inventivo.de/webseiten/wordpress-plugins" style="color: #FFFFFF; background: #A6CE38; border-color: #A6CE38">
+                            See all our plugins
                             </a>
                             <br /><br />
-                            <a href="?inv-notice-dismissed" style="color: #AAAAAA;">Dismiss</a>
+                            <a href="' . esc_url( wp_nonce_url( add_query_arg( 'inv-notice-dismissed', '1' ), 'inv_notice_dismiss' ) ) . '" style="color: #AAAAAA;">Dismiss</a>
                         </p>
                     </div>
                 </div>
@@ -88,21 +85,36 @@ class InventivoAddSwfSupport
     }
 
     public function admin_style() {
-        wp_enqueue_style('admin-styles', plugins_url().'/add-swf-support-for-media-uploader-inventivo/admin/css/admin-styles.css');
+        if ( get_user_meta( get_current_user_id(), 'inv_notice_dismissed_addswfsupport' ) || get_user_meta( get_current_user_id(), 'inv_notice_dismissed' ) ) {
+        	return;
+        }
+
+        wp_enqueue_style('inventivo-addswfsupport-admin-styles', plugins_url('admin/css/admin-styles.css', __FILE__));
     }
 
     public function notice_dismissed()
     {
-        $user_id = get_current_user_id();
-        if (isset( $_GET['inv-notice-dismissed'])) {
-            add_user_meta( $user_id, 'inv_notice_dismissed', 'true', true );
+        if ( ! isset( $_GET['inv-notice-dismissed'] ) ) {
+            return;
         }
+
+        if ( ! current_user_can( 'read' ) ) {
+            return;
+        }
+
+        $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+
+        if ( ! wp_verify_nonce( $nonce, 'inv_notice_dismiss' ) ) {
+            return;
+        }
+
+        add_user_meta( get_current_user_id(), 'inv_notice_dismissed_addswfsupport', 'true', true );
     }
 
     public function plugin_deactivate()
     {
         $user_id = get_current_user_id();
-        delete_user_meta($user_id, 'inv_notice_dismissed');
+        delete_user_meta( $user_id, 'inv_notice_dismissed_addswfsupport' );
     }
 }
 
